@@ -1,3 +1,15 @@
-/* * {
-    margin-left: 40%;
-} */
+.invoer input {
+    margin-right: 20px;
+}
+
+.invoer button {
+    margin-left: 10px;
+}
+
+.sorteren {
+    margin-top: 40px;
+}
+
+.teller {
+    margin-left: 20px;
+}

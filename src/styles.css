@@ -1,1 +1,5 @@
-/* You can add global styles to this file, and also import other style files */
+body {
+    background-color: #c3d2a0;
+    margin-left: 14%;
+    margin-right: 14%;
+}

@@ -1,15 +1,51 @@
 <div class="taken">
-    <input type="text" [(ngModel)]="niueuweTaak">
-    <button (click)="taaktoevoegen()">Toevoegen</button>
+    <div class="invoer">
+        <label for="taak">Taak</label>
+        <input id="taak" type="text" [(ngModel)]="niueuweTaak">
+
+        <label for="deadline">Deadline</label>
+        <input id="deadline" type="date" [(ngModel)]="nieuweDeadline">
+
+        <label for="uitleg">Uitleg</label>
+        <input id="uitleg" type="text" [(ngModel)]="nieuweUitleg">
+
+        <button (click)="taaktoevoegen()">Toevoegen</button>
+        <span class="teller">{{ aantalKlaar() }} van de {{ taken.length }} taken klaar</span>
+    </div>
+
+    <div class="sorteren">
+        <label for="sortering">Sorteren op</label>
+        <select id="sortering" [(ngModel)]="sortering">
+            <option value="standaard">Standaard (volgorde van toevoegen)</option>
+            <option value="dichtbij">Deadline (dichtst bij vandaag)</option>
+            <option value="verst">Deadline (verst van vandaag)</option>
+        </select>
+    </div>
 
     <ul>
-        @for (taak of taken; track taak) {
-        <li [style.color]="gevinteTaken.includes(taak) ? 'green' : 'black'">
-            {{taak}}
+        @for (taak of gesorteerdeTaken(); track taak) {
+        <li [style.color]="taak.klaar ? 'green' : 'black'">
+            {{taak.tekst}}
+            @if (taak.deadline) {
+            deadline: {{ taak.deadline | date:'d MMM y' }}
+            } @else {
+            geen deadline
+            }
             <button (click)="taakverwijderen(taak)">Verwijderen</button>
             <button (click)="kleurveranderen(taak)">✓</button>
+            <button (click)="taakbewerken(taak)">Bewerk</button>
+            <button (click)="uitlegtonen(taak)">Uitleg</button>
+
+            @if (taak.toonUitleg) {
+            <div class="uitleg">
+                @if (taak.uitleg) {
+                {{ taak.uitleg }}
+                } @else {
+                Geen uitleg
+                }
+            </div>
+            }
         </li>
         }
-
     </ul>
 </div>
