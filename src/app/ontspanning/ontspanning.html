@@ -1,0 +1,23 @@
+<section>
+  <h2>Ontspanningsoefeningen</h2>
+
+  <h3>Ademhaling (4-4-6)</h3>
+  <p style="font-size: 1.5rem">
+    {{ tekst() }}
+    @if (actief()) {
+      ({{ teller() }})
+    }
+  </p>
+  @if (actief()) {
+    <button type="button" (click)="stop()">Stoppen</button>
+  } @else {
+    <button type="button" (click)="start()">Start</button>
+  }
+
+  <h3>Korte oefeningen</h3>
+  <ul>
+    @for (oefening of oefeningen; track oefening) {
+      <li>{{ oefening }}</li>
+    }
+  </ul>
+</section>

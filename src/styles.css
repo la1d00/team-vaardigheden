@@ -1,5 +1,32 @@
+:root,
+:root[data-theme='light'] {
+  --bg: #ffffff;
+  --tekst: #1a1a1a;
+  --kaart: #f3f4f6;
+  --rand: #d1d5db;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #121212;
+  --tekst: #f1f1f1;
+  --kaart: #1e1e1e;
+  --rand: #3a3a3a;
+  color-scheme: dark;
+}
+
 body {
-    background-color: #c3d2a0;
-    margin-left: 14%;
-    margin-right: 14%;
+  background: var(--bg);
+  color: var(--tekst);
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  padding: 1rem;
+}
+
+section {
+  background: var(--kaart);
+  border: 1px solid var(--rand);
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1rem;
 }

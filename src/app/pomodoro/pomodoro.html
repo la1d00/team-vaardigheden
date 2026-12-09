@@ -1,0 +1,26 @@
+<section>
+  <h2>Pomodoro-timer</h2>
+
+  <div>
+    <button type="button" (click)="kies('werk')" [disabled]="modus() === 'werk'">
+      Werk (25 min)
+    </button>
+    <button type="button" (click)="kies('pauze')" [disabled]="modus() === 'pauze'">
+      Pauze (5 min)
+    </button>
+  </div>
+
+  <p>{{ modus() === 'werk' ? 'Tijd om te studeren' : 'Tijd om te rusten' }}</p>
+  <p style="font-size: 3rem; margin: 0.5rem 0">{{ tijd() }}</p>
+
+  <div>
+    @if (bezig()) {
+      <button type="button" (click)="pauzeer()">Pauzeren</button>
+    } @else {
+      <button type="button" (click)="start()">Start</button>
+    }
+    <button type="button" (click)="reset()">Reset</button>
+  </div>
+
+  <p>Voltooide sessies: {{ voltooid() }}</p>
+</section>

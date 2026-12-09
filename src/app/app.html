@@ -1,3 +1,15 @@
-<div class="scherm">
-  <app-taken></app-taken> <app-studiestips />
-</div>
+<header>
+  <h1>StudieApp</h1>
+  <button type="button" (click)="wisselThema()">
+    {{ donker() ? '☀️ Lichte modus' : '🌙 Donkere modus' }}
+  </button>
+</header>
+
+<main>
+  <app-quote />
+  <app-studiestips />
+  <app-pomodoro />
+  <app-taken />
+  <app-ontspanning />
+  <app-contact />
+</main>

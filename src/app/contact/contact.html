@@ -1,0 +1,35 @@
+<section>
+  <h2>Contact</h2>
+
+  @if (verzonden()) {
+    <p>Bedankt voor je bericht!</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="verstuur()">
+    <div>
+      <label for="naam">Naam</label><br />
+      <input id="naam" type="text" formControlName="naam" />
+      @if (form.controls.naam.touched && form.controls.naam.invalid) {
+        <small>Vul je naam in (minstens 2 tekens).</small>
+      }
+    </div>
+
+    <div>
+      <label for="email">E-mail</label><br />
+      <input id="email" type="email" formControlName="email" />
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <small>Vul een geldig e-mailadres in.</small>
+      }
+    </div>
+
+    <div>
+      <label for="bericht">Vraag of suggestie</label><br />
+      <textarea id="bericht" rows="4" formControlName="bericht"></textarea>
+      @if (form.controls.bericht.touched && form.controls.bericht.invalid) {
+        <small>Schrijf minstens 10 tekens.</small>
+      }
+    </div>
+
+    <button type="submit">Versturen</button>
+  </form>
+</section>

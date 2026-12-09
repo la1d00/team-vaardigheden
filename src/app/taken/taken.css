@@ -1,15 +1,28 @@
 .invoer input {
-    margin-right: 20px;
+  margin-right: 20px;
 }
 
 .invoer button {
-    margin-left: 10px;
+  margin-left: 10px;
 }
 
 .sorteren {
-    margin-top: 40px;
+  margin-top: 40px;
 }
 
 .teller {
-    margin-left: 20px;
+  margin-left: 20px;
+}
+
+/* inherit zorgt dat de tekst meekleurt met licht/donker thema */
+li {
+  color: inherit;
+}
+
+li.klaar {
+  color: green;
+}
+
+li.te-laat {
+  color: crimson;
 }

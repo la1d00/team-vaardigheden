@@ -1,51 +1,72 @@
-<div class="taken">
-    <div class="invoer">
-        <label for="taak">Taak</label>
-        <input id="taak" type="text" [(ngModel)]="niueuweTaak">
+<section class="taken">
+  <h2>Takenlijst</h2>
 
-        <label for="deadline">Deadline</label>
-        <input id="deadline" type="date" [(ngModel)]="nieuweDeadline">
+  <div class="invoer">
+    <label for="taak">Taak</label>
+    <input id="taak" type="text" [(ngModel)]="nieuweTaak" (keyup.enter)="opslaan()" />
 
-        <label for="uitleg">Uitleg</label>
-        <input id="uitleg" type="text" [(ngModel)]="nieuweUitleg">
+    <label for="deadline">Deadline</label>
+    <input id="deadline" type="date" [(ngModel)]="nieuweDeadline" />
 
-        <button (click)="taaktoevoegen()">Toevoegen</button>
-        <span class="teller">{{ aantalKlaar() }} van de {{ taken.length }} taken klaar</span>
-    </div>
+    <label for="uitleg">Uitleg</label>
+    <input id="uitleg" type="text" [(ngModel)]="nieuweUitleg" (keyup.enter)="opslaan()" />
 
-    <div class="sorteren">
-        <label for="sortering">Sorteren op</label>
-        <select id="sortering" [(ngModel)]="sortering">
-            <option value="standaard">Standaard (volgorde van toevoegen)</option>
-            <option value="dichtbij">Deadline (dichtst bij vandaag)</option>
-            <option value="verst">Deadline (verst van vandaag)</option>
-        </select>
-    </div>
+    <button type="button" (click)="opslaan()">
+      {{ bewerkId() !== null ? 'Opslaan' : 'Toevoegen' }}
+    </button>
+    @if (bewerkId() !== null) {
+      <button type="button" (click)="annuleerBewerken()">Annuleren</button>
+    }
 
+    <span class="teller">{{ aantalKlaar() }} van de {{ taken().length }} taken klaar</span>
+  </div>
+
+  <div class="sorteren">
+    <label for="sortering">Sorteren op</label>
+    <select id="sortering" [(ngModel)]="sortering">
+      <option value="standaard">Standaard (volgorde van toevoegen)</option>
+      <option value="dichtbij">Deadline (dichtst bij vandaag)</option>
+      <option value="verst">Deadline (verst van vandaag)</option>
+    </select>
+  </div>
+
+  @if (taken().length === 0) {
+    <p>Geen taken, geniet van je vrije tijd!</p>
+  } @else {
     <ul>
-        @for (taak of gesorteerdeTaken(); track taak) {
-        <li [style.color]="taak.klaar ? 'green' : 'black'">
-            {{taak.tekst}}
-            @if (taak.deadline) {
-            deadline: {{ taak.deadline | date:'d MMM y' }}
-            } @else {
-            geen deadline
-            }
-            <button (click)="taakverwijderen(taak)">Verwijderen</button>
-            <button (click)="kleurveranderen(taak)">✓</button>
-            <button (click)="taakbewerken(taak)">Bewerk</button>
-            <button (click)="uitlegtonen(taak)">Uitleg</button>
+      @for (taak of gesorteerdeTaken(); track taak.id) {
+        <li [class.klaar]="taak.klaar" [class.te-laat]="teLaat(taak)">
+          <strong>{{ taak.tekst }}</strong>
 
-            @if (taak.toonUitleg) {
-            <div class="uitleg">
-                @if (taak.uitleg) {
-                {{ taak.uitleg }}
-                } @else {
-                Geen uitleg
-                }
-            </div>
+          @if (taak.deadline) {
+            · deadline: {{ taak.deadline | date: 'd MMM y' }}
+            @if (teLaat(taak)) {
+              <em>(te laat!)</em>
             }
+          } @else {
+            · geen deadline
+          }
+
+          <button type="button" (click)="klaarWisselen(taak.id)">✓</button>
+          <button type="button" (click)="taakBewerken(taak)">Bewerk</button>
+          <button type="button" (click)="uitlegTonen(taak.id)">Uitleg</button>
+          <button type="button" (click)="taakVerwijderen(taak.id)">Verwijderen</button>
+
+          @if (taak.toonUitleg) {
+            <div class="uitleg">
+              @if (taak.uitleg) {
+                {{ taak.uitleg }}
+              } @else {
+                Geen uitleg
+              }
+            </div>
+          }
         </li>
-        }
+      }
     </ul>
-</div>
+
+    @if (aantalKlaar() > 0) {
+      <button type="button" (click)="afgewerktWissen()">Afgewerkte taken wissen</button>
+    }
+  }
+</section>
