@@ -12,13 +12,17 @@
         <input id="uitleg" type="text" [(ngModel)]="nieuweUitleg" (keyup.enter)="opslaan()" />
 
         <button type="button" (click)="opslaan()">
-            {{ bewerkId() !== null ? 'Opslaan' : 'Toevoegen' }}
+            @if (bewerkId !== 0) {
+            Opslaan
+            } @else {
+            Toevoegen
+            }
         </button>
-        @if (bewerkId() !== null) {
+        @if (bewerkId !== 0) {
         <button type="button" (click)="annuleerBewerken()">Annuleren</button>
         }
 
-        <span class="teller">{{ aantalKlaar() }} van de {{ taken().length }} taken klaar</span>
+        <span class="teller">{{ aantalKlaar }} van de {{ taken.length }} taken klaar</span>
     </div>
 
     <div class="sorteren">
@@ -30,11 +34,11 @@
         </select>
     </div>
 
-    @if (taken().length === 0) {
+    @if (taken.length === 0) {
     <p>Geen taken, geniet van je vrije tijd!</p>
     } @else {
     <ul>
-        @for (taak of gesorteerdeTaken(); track taak.id) {
+        @for (taak of gesorteerdeTaken; track taak.id) {
         <li [class.klaar]="taak.klaar" [class.te-laat]="teLaat(taak)">
             <strong>{{ taak.tekst }}</strong>
 
@@ -48,10 +52,10 @@
             }
 
             <div>
-                <button type="button" (click)="klaarWisselen(taak.id)">✓</button>
+                <button type="button" (click)="klaarWisselen(taak)">✓</button>
                 <button type="button" (click)="taakBewerken(taak)">Bewerk</button>
-                <button type="button" (click)="uitlegTonen(taak.id)">Uitleg</button>
-                <button type="button" (click)="taakVerwijderen(taak.id)">Verwijderen</button>
+                <button type="button" (click)="uitlegTonen(taak)">Uitleg</button>
+                <button type="button" (click)="taakVerwijderen(taak)">Verwijderen</button>
             </div>
             @if (taak.toonUitleg) {
             <div class="uitleg">
@@ -66,7 +70,7 @@
         }
     </ul>
 
-    @if (aantalKlaar() > 0) {
+    @if (aantalKlaar > 0) {
     <button type="button" (click)="afgewerktWissen()">Afgewerkte taken wissen</button>
     }
     }

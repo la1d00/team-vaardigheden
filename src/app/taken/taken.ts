@@ -1,11 +1,11 @@
-import { Component, computed, effect, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 interface Taak {
   id: number;
   tekst: string;
-  deadline: string; // formaat YYYY-MM-DD, of '' als er geen deadline is
+  deadline: string;
   uitleg: string;
   toonUitleg: boolean;
   klaar: boolean;
@@ -18,147 +18,148 @@ interface Taak {
   styleUrl: './taken.css',
 })
 export class Taken {
-  protected readonly taken = signal<Taak[]>(this.laad());
-
-  // Invoerformulier
-  protected readonly nieuweTaak = signal('');
-  protected readonly nieuweDeadline = signal('');
-  protected readonly nieuweUitleg = signal('');
-
-  // Als dit een id bevat, bewerk je een bestaande taak in plaats van een nieuwe toe te voegen
-  protected readonly bewerkId = signal<number | null>(null);
-
-  protected readonly sortering = signal<'standaard' | 'dichtbij' | 'verst'>('standaard');
-
-  protected readonly vandaag = this.vandaagTekst();
-
-  protected readonly gesorteerdeTaken = computed(() => {
-    const lijst = [...this.taken()];
-    const modus = this.sortering();
-
-    if (modus === 'dichtbij') {
-      lijst.sort((a, b) => this.vergelijk(a, b));
-    } else if (modus === 'verst') {
-      lijst.sort((a, b) => this.vergelijk(b, a));
-    }
-    return lijst;
-  });
-
-  protected readonly aantalKlaar = computed(
-    () => this.taken().filter((t) => t.klaar).length
-  );
+  taken: Taak[] = [];
+  nieuweTaak = '';
+  nieuweDeadline = '';
+  nieuweUitleg = '';
+  bewerkId = 0;
+  sortering = 'standaard';
+  vandaag = new Date().toLocaleDateString('sv-SE');
 
   constructor() {
-    effect(() => {
-      try {
-        localStorage.setItem('taken', JSON.stringify(this.taken()));
-      } catch {}
-    });
+    const opgeslagen = localStorage.getItem('taken');
+    if (opgeslagen) {
+      this.taken = JSON.parse(opgeslagen);
+    }
   }
 
-  protected opslaan() {
-    const tekst = this.nieuweTaak().trim();
-    if (!tekst) return;
+  get aantalKlaar(): number {
+    let aantal = 0;
+    for (const taak of this.taken) {
+      if (taak.klaar) {
+        aantal = aantal + 1;
+      }
+    }
+    return aantal;
+  }
 
-    const id = this.bewerkId();
+  get gesorteerdeTaken(): Taak[] {
+    if (this.sortering === 'standaard') {
+      return this.taken;
+    }
 
-    if (id !== null) {
-      // Bestaande taak aanpassen, op dezelfde plaats in de lijst
-      this.taken.update((lijst) =>
-        lijst.map((t) =>
-          t.id === id
-            ? { ...t, tekst, deadline: this.nieuweDeadline(), uitleg: this.nieuweUitleg() }
-            : t
-        )
-      );
+    const metDeadline: Taak[] = [];
+    const zonderDeadline: Taak[] = [];
+
+    for (const taak of this.taken) {
+      if (taak.deadline === '') {
+        zonderDeadline.push(taak);
+      } else {
+        metDeadline.push(taak);
+      }
+    }
+
+    if (this.sortering === 'dichtbij') {
+      metDeadline.sort(function (a, b) {
+        return a.deadline.localeCompare(b.deadline);
+      });
     } else {
-      this.taken.update((lijst) => [
-        ...lijst,
-        {
-          id: Date.now(),
-          tekst,
-          deadline: this.nieuweDeadline(),
-          uitleg: this.nieuweUitleg(),
-          toonUitleg: false,
-          klaar: false,
-        },
-      ]);
+      metDeadline.sort(function (a, b) {
+        return b.deadline.localeCompare(a.deadline);
+      });
     }
-    this.formulierLeegmaken();
+
+    return metDeadline.concat(zonderDeadline);
   }
 
-  protected taakBewerken(taak: Taak) {
-    this.bewerkId.set(taak.id);
-    this.nieuweTaak.set(taak.tekst);
-    this.nieuweDeadline.set(taak.deadline);
-    this.nieuweUitleg.set(taak.uitleg);
-  }
+  opslaan() {
+    const tekst = this.nieuweTaak.trim();
+    if (tekst === '') {
+      return;
+    }
 
-  protected annuleerBewerken() {
-    this.formulierLeegmaken();
-  }
-
-  protected uitlegTonen(id: number) {
-    this.taken.update((lijst) =>
-      lijst.map((t) => (t.id === id ? { ...t, toonUitleg: !t.toonUitleg } : t))
-    );
-  }
-
-  protected klaarWisselen(id: number) {
-    this.taken.update((lijst) =>
-      lijst.map((t) => (t.id === id ? { ...t, klaar: !t.klaar } : t))
-    );
-  }
-
-  protected taakVerwijderen(id: number) {
-    this.taken.update((lijst) => lijst.filter((t) => t.id !== id));
-    if (this.bewerkId() === id) this.formulierLeegmaken();
-  }
-
-  protected afgewerktWissen() {
-    this.taken.update((lijst) => lijst.filter((t) => !t.klaar));
-  }
-
-  protected teLaat(taak: Taak): boolean {
-    return !taak.klaar && taak.deadline !== '' && taak.deadline < this.vandaag;
-  }
-
-  private formulierLeegmaken() {
-    this.nieuweTaak.set('');
-    this.nieuweDeadline.set('');
-    this.nieuweUitleg.set('');
-    this.bewerkId.set(null);
-  }
-
-  // Taken zonder deadline komen altijd onderaan, bij beide sorteerrichtingen
-  private vergelijk(a: Taak, b: Taak): number {
-    if (!a.deadline && !b.deadline) return 0;
-    if (!a.deadline) return 1;
-    if (!b.deadline) return -1;
-    return a.deadline < b.deadline ? -1 : a.deadline > b.deadline ? 1 : 0;
-  }
-
-  private vandaagTekst(): string {
-    const d = new Date();
-    const maand = String(d.getMonth() + 1).padStart(2, '0');
-    const dag = String(d.getDate()).padStart(2, '0');
-    return `${d.getFullYear()}-${maand}-${dag}`;
-  }
-
-  // Leest ook taken van je oude versie in (die hadden nog geen id)
-  private laad(): Taak[] {
-    try {
-      const ruw = JSON.parse(localStorage.getItem('taken') ?? '[]');
-      return ruw.map((t: Partial<Taak>, i: number) => ({
-        id: t.id ?? Date.now() + i,
-        tekst: t.tekst ?? '',
-        deadline: t.deadline ?? '',
-        uitleg: t.uitleg ?? '',
+    if (this.bewerkId !== 0) {
+      for (const taak of this.taken) {
+        if (taak.id === this.bewerkId) {
+          taak.tekst = tekst;
+          taak.deadline = this.nieuweDeadline;
+          taak.uitleg = this.nieuweUitleg;
+        }
+      }
+    } else {
+      this.taken.push({
+        id: Date.now(),
+        tekst: tekst,
+        deadline: this.nieuweDeadline,
+        uitleg: this.nieuweUitleg,
         toonUitleg: false,
-        klaar: t.klaar ?? false,
-      }));
-    } catch {
-      return [];
+        klaar: false,
+      });
     }
+
+    this.bewaren();
+    this.formulierLeegmaken();
+  }
+
+  taakBewerken(taak: Taak) {
+    this.bewerkId = taak.id;
+    this.nieuweTaak = taak.tekst;
+    this.nieuweDeadline = taak.deadline;
+    this.nieuweUitleg = taak.uitleg;
+  }
+
+  annuleerBewerken() {
+    this.formulierLeegmaken();
+  }
+
+  uitlegTonen(taak: Taak) {
+    taak.toonUitleg = !taak.toonUitleg;
+  }
+
+  klaarWisselen(taak: Taak) {
+    taak.klaar = !taak.klaar;
+    this.bewaren();
+  }
+
+  taakVerwijderen(taak: Taak) {
+    const plaats = this.taken.indexOf(taak);
+    this.taken.splice(plaats, 1);
+
+    if (this.bewerkId === taak.id) {
+      this.formulierLeegmaken();
+    }
+    this.bewaren();
+  }
+
+  afgewerktWissen() {
+    const overige: Taak[] = [];
+    for (const taak of this.taken) {
+      if (!taak.klaar) {
+        overige.push(taak);
+      }
+    }
+    this.taken = overige;
+    this.bewaren();
+  }
+
+  teLaat(taak: Taak): boolean {
+    if (taak.klaar) {
+      return false;
+    }
+    if (taak.deadline === '') {
+      return false;
+    }
+    return taak.deadline < this.vandaag;
+  }
+
+  formulierLeegmaken() {
+    this.nieuweTaak = '';
+    this.nieuweDeadline = '';
+    this.nieuweUitleg = '';
+    this.bewerkId = 0;
+  }
+
+  bewaren() {
+    localStorage.setItem('taken', JSON.stringify(this.taken));
   }
 }
