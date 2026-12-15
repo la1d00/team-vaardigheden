@@ -1,13 +1,16 @@
 <section>
   <h2>Contact</h2>
 
-  @if (verzonden()) {
-    <p>Bedankt voor je bericht!</p>
+  @if (status() === 'ok') {
+    <p>✅ Bedankt voor je bericht! We lezen het zo snel mogelijk.</p>
+  }
+  @if (status() === 'fout') {
+    <p><small>Er ging iets mis bij het versturen. Probeer het later opnieuw.</small></p>
   }
 
   <form [formGroup]="form" (ngSubmit)="verstuur()">
     <div>
-      <label for="naam">Naam</label><br />
+      <label for="naam">Naam</label>
       <input id="naam" type="text" formControlName="naam" />
       @if (form.controls.naam.touched && form.controls.naam.invalid) {
         <small>Vul je naam in (minstens 2 tekens).</small>
@@ -15,7 +18,7 @@
     </div>
 
     <div>
-      <label for="email">E-mail</label><br />
+      <label for="email">E-mail</label>
       <input id="email" type="email" formControlName="email" />
       @if (form.controls.email.touched && form.controls.email.invalid) {
         <small>Vul een geldig e-mailadres in.</small>
@@ -23,13 +26,15 @@
     </div>
 
     <div>
-      <label for="bericht">Vraag of suggestie</label><br />
+      <label for="bericht">Vraag of suggestie</label>
       <textarea id="bericht" rows="4" formControlName="bericht"></textarea>
       @if (form.controls.bericht.touched && form.controls.bericht.invalid) {
         <small>Schrijf minstens 10 tekens.</small>
       }
     </div>
 
-    <button type="submit">Versturen</button>
+    <button type="submit" [disabled]="status() === 'bezig'">
+      {{ status() === 'bezig' ? 'Versturen...' : 'Versturen' }}
+    </button>
   </form>
 </section>

@@ -27,6 +27,7 @@ export class Studiestips {
     'Stel per studiesessie één concreet doel, bijvoorbeeld "hoofdstuk 3 afwerken".',
     'Vraag hulp aan je docent als je ergens op vastloopt, wacht daar niet mee.',
     'Maak oefenexamens onder echte examenomstandigheden.',
+    'Beloon jezelf nadat je je doel gehaald hebt.',
     'Begin met een kort overzicht van het hoofdstuk voordat je de details leest.',
     'Verdeel een grote taak in kleine stappen die je één voor één afvinkt.',
     'Leer actief: schrijf, teken of spreek hardop in plaats van alleen te lezen.',
@@ -57,10 +58,20 @@ export class Studiestips {
     'Vier kleine successen, ook als je maar een deel van je planning haalt.',
     'Ga na een slechte studiedag niet piekeren, maar start de volgende dag opnieuw.',
     'Bereid je voor op examens door ook de vraagstijl van vorige jaren te bekijken.',
-    'Beloon jezelf nadat je je doel gehaald hebt.',
   ];
 
-  protected readonly tip = signal(
-    this.tips[Math.floor(Math.random() * this.tips.length)]
-  );
+  protected readonly tip = signal(this.willekeurig());
+
+  protected nieuweTip() {
+    this.tip.set(this.willekeurig(this.tip()));
+  }
+
+  // Kiest een tip, nooit twee keer dezelfde na elkaar
+  private willekeurig(huidige?: string): string {
+    let nieuwe: string;
+    do {
+      nieuwe = this.tips[Math.floor(Math.random() * this.tips.length)];
+    } while (nieuwe === huidige);
+    return nieuwe;
+  }
 }

@@ -1,15 +1,25 @@
-<header>
+<header class="topbalk">
   <h1>StudieApp</h1>
+
+  <nav>
+    <a href="#tips">Studietips</a>
+    <a href="#taken">Taken</a>
+    <a href="#ontspanning">Ontspannen</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
   <button type="button" (click)="wisselThema()">
-    {{ donker() ? '☀️ Lichte modus' : '🌙 Donkere modus' }}
+    {{ donker() ? '☀️ Licht' : '🌙 Donker' }}
   </button>
 </header>
 
 <main>
-  <app-quote />
-  <app-studiestips />
-  <app-pomodoro />
-  <app-taken />
-  <app-ontspanning />
-  <app-contact />
+  <app-studiestips id="tips" class="tips" />
+  <app-quote class="quote" />
+  <app-pomodoro id="timer" class="timer" />
+  <app-taken id="taken" class="taken" />
+  <app-ontspanning id="ontspanning" class="ontspanning" />
+  <app-contact id="contact" class="contact" />
 </main>
+
+<footer>StudieApp · Veel succes met studeren!</footer>

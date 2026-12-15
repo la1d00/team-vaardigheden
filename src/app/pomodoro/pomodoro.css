@@ -1,0 +1,11 @@
+.tijd {
+  margin: 0.5rem 0;
+  font-size: 3.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+button + button {
+  margin-left: 0.4rem;
+}

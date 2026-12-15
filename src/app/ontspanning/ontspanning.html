@@ -1,23 +1,45 @@
 <section>
   <h2>Ontspanningsoefeningen</h2>
 
-  <h3>Ademhaling (4-4-6)</h3>
-  <p style="font-size: 1.5rem">
-    {{ tekst() }}
-    @if (actief()) {
-      ({{ teller() }})
+  <h3>Ademhalingsoefeningen</h3>
+  <div class="keuze">
+    @for (a of ademhalingen; track a.naam; let i = $index) {
+      <button type="button" [class.actief]="keuze() === i" [disabled]="actief()" (click)="kies(i)">
+        {{ a.naam }}
+      </button>
     }
-  </p>
-  @if (actief()) {
-    <button type="button" (click)="stop()">Stoppen</button>
-  } @else {
-    <button type="button" (click)="start()">Start</button>
-  }
+  </div>
+  <p class="uitleg">{{ gekozen().uitleg }}</p>
+
+  <div class="oefening">
+    <div
+      class="cirkel"
+      [style.transform]="'scale(' + schaal() + ')'"
+      [style.transition-duration.s]="overgang()"
+    ></div>
+    <p class="fase">
+      {{ tekst() }}
+      @if (actief()) {
+        ({{ teller() }})
+      }
+    </p>
+    @if (actief()) {
+      <button type="button" (click)="stop()">Stoppen</button>
+    } @else {
+      <button type="button" (click)="start()">Start</button>
+    }
+  </div>
 
   <h3>Korte oefeningen</h3>
-  <ul>
-    @for (oefening of oefeningen; track oefening) {
-      <li>{{ oefening }}</li>
+  <p class="hint">Klik op een oefening voor de uitleg.</p>
+  <div class="lijst">
+    @for (o of oefeningen; track o.titel) {
+      <details>
+        <summary>
+          {{ o.titel }} <span class="duur">· {{ o.duur }}</span>
+        </summary>
+        <p>{{ o.uitleg }}</p>
+      </details>
     }
-  </ul>
+  </div>
 </section>

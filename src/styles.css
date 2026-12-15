@@ -1,32 +1,141 @@
 :root,
 :root[data-theme='light'] {
-    --bg: #ffffff;
-    --tekst: #1a1a1a;
-    --kaart: #f3f4f6;
-    --rand: #d1d5db;
-    color-scheme: light;
+  --bg: #f0faf7;
+  --tekst: #12312f;
+  --tekst-zacht: #52706d;
+  --kaart: #ffffff;
+  --rand: #cfe9e2;
+  --accent: #0f766e;
+  --accent-tekst: #ffffff;
+  --accent-zacht: #d5f5ea;
+  --verloop-1: #0f766e;
+  --verloop-2: #0e7490;
+  --schaduw: 0 2px 8px rgba(15, 118, 110, 0.1);
+  color-scheme: light;
 }
 
 :root[data-theme='dark'] {
-    --bg: #121212;
-    --tekst: #f1f1f1;
-    --kaart: #1e1e1e;
-    --rand: #3a3a3a;
-    color-scheme: dark;
+  --bg: #0a1718;
+  --tekst: #e8f6f3;
+  --tekst-zacht: #8fb5b0;
+  --kaart: #112427;
+  --rand: #1f3d40;
+  --accent: #5eead4;
+  --accent-tekst: #04201d;
+  --accent-zacht: #143a3a;
+  --verloop-1: #0f766e;
+  --verloop-2: #155e75;
+  --schaduw: 0 2px 8px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-    background: var(--bg);
-    color: var(--tekst);
-    font-family: system-ui, sans-serif;
-    margin: 0;
-    padding: 1rem;
+  margin: 0;
+  background: var(--bg);
+  color: var(--tekst);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  line-height: 1.5;
 }
 
+h2 {
+  margin-top: 0;
+}
+
+h3 {
+  margin-bottom: 0.5rem;
+}
+
+/* Kaarten */
 section {
-    background: var(--kaart);
-    border: 1px solid var(--rand);
-    border-radius: 8px;
-    padding: 1rem;
-    margin-bottom: 1rem;
+  background: var(--kaart);
+  border: 1px solid var(--rand);
+  border-radius: 12px;
+  padding: 1.25rem;
+  box-shadow: var(--schaduw);
+  margin: 0;
+}
+
+/* Knoppen */
+button {
+  background: var(--accent);
+  color: var(--accent-tekst);
+  border: none;
+  border-radius: 6px;
+  padding: 0.45rem 0.9rem;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Invoervelden */
+input,
+textarea,
+select {
+  background: var(--bg);
+  color: var(--tekst);
+  border: 1px solid var(--rand);
+  border-radius: 6px;
+  padding: 0.4rem 0.6rem;
+  font: inherit;
+}
+
+input:focus,
+textarea:focus,
+select:focus,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+label {
+  font-weight: 600;
+  margin-right: 0.4rem;
+}
+
+small {
+  color: crimson;
+}
+
+/* Takenlijst netjes onder elkaar */
+app-taken ul {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+}
+
+app-taken li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--rand);
+}
+
+app-taken li button {
+  margin: 0.4rem 0.4rem 0 0;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.9rem;
+}
+
+app-taken .uitleg {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--accent-zacht);
+  border-radius: 6px;
+}
+
+app-pomodoro section {
+  height: 100%;
+  box-sizing: border-box;
 }
